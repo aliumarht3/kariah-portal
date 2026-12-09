@@ -1,18 +1,25 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="ms" class="font-normal">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Rasmi Masjid Al Ehsan SS4A Kelana Jaya</title>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    // Apply saved font size immediately before page render
+    (function () {
+      const saved = localStorage.getItem("masjidPortalFontSize") || "normal";
+      document.documentElement.className = "font-" + saved;
+    })();
+  </script>
 </head>
 <body>
   <div class="portal-wrapper">
     <!-- Top Accessibility & Admin Utility Bar -->
     <div class="top-utility-bar">
-      <div class="font-controls" aria-label="Kawalan Saiz Tulisan">
+      <div class="font-controls" role="group" aria-label="Kawalan Saiz Tulisan">
         <span>Saiz Tulisan:</span>
-        <button type="button" class="util-btn active" data-size="normal" onclick="setFontSize('normal')">A</button>
+        <button type="button" class="util-btn" data-size="normal" onclick="setFontSize('normal')">A</button>
         <button type="button" class="util-btn" data-size="large" onclick="setFontSize('large')">A+</button>
         <button type="button" class="util-btn" data-size="xlarge" onclick="setFontSize('xlarge')">A++</button>
       </div>
@@ -34,16 +41,16 @@
 
     <!-- Classic Horizontal Navigation Tabs -->
     <nav class="portal-nav" aria-label="Menu Utama">
-      <button type="button" class="nav-tab active">Direktori Keluarga Kariah</button>
-      <button type="button" class="nav-tab standby" onclick="showStandbyNotice('Blog &amp; Pengumuman Masjid')">
-        Blog &amp; Pengumuman <span class="tag-standby">Akan Datang</span>
-      </button>
-      <button type="button" class="nav-tab standby" onclick="showStandbyNotice('Jadual Kuliah &amp; Aktiviti')">
-        Jadual Kuliah <span class="tag-standby">Akan Datang</span>
-      </button>
-      <button type="button" class="nav-tab standby" onclick="showStandbyNotice('Info Khairat Kematian')">
-        Khairat Kematian <span class="tag-standby">Akan Datang</span>
-      </button>
+      <a href="index.html" class="nav-tab active">Direktori Keluarga Kariah</a>
+      <a href="standby.html?modul=blog" class="nav-tab standby">
+        Blog &amp; Pengumuman <span class="tag-standby">Standby</span>
+      </a>
+      <a href="standby.html?modul=kuliah" class="nav-tab standby">
+        Jadual Kuliah <span class="tag-standby">Standby</span>
+      </a>
+      <a href="standby.html?modul=khairat" class="nav-tab standby">
+        Khairat Kematian <span class="tag-standby">Standby</span>
+      </a>
     </nav>
 
     <!-- Notice Ticker Strip -->
@@ -57,19 +64,36 @@
     <!-- Main Page Masjid Photo Showcase Banners -->
     <section class="photo-showcase" aria-label="Galeri Gambar Masjid">
       <div class="photo-card">
-        <!-- Gantikan div .photo-placeholder ini dengan <img src="assets/masjid-utama.jpg" alt="Bangunan Utama Masjid Al Ehsan SS4A"> -->
-        <img src="assets/main_masjid.jpg" alt="Masjid Al Ehsan SS4A">
+        <img
+          src="assets/main_masjid.jpg"
+          alt="Bangunan Utama Masjid Al Ehsan SS4A Kelana Jaya"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="photo-placeholder hidden">
+          <strong>[ Gambar Utama Masjid Al Ehsan ]</strong>
+          <span>Fail <code>assets/main_masjid.jpg</code> tidak ditemui</span>
+        </div>
         <div class="photo-caption">Pemandangan Hadapan Masjid Al Ehsan, Jalan SS 4A/4</div>
       </div>
 
       <div class="photo-card">
-        <!-- Gantikan div .photo-placeholder ini dengan <img src="assets/aktiviti-kariah.jpg" alt="Aktiviti Jemaah Masjid Al Ehsan"> -->
-        <img src="assets/activity1.jpg" alt="Masjid Al Ehsan SS4A">
+        <img
+          src="assets/activity1.jpg"
+          alt="Aktiviti Jemaah dan Kariah Masjid Al Ehsan SS4A"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="photo-placeholder hidden">
+          <strong>[ Gambar Aktiviti Kariah ]</strong>
+          <span>Fail <code>assets/activity1.jpg</code> tidak ditemui</span>
+        </div>
         <div class="photo-caption">Suasana Solat Berjemaah &amp; Program Kemasyarakatan</div>
       </div>
     </section>
 
     <main class="portal-content">
+      <!-- Global Status Feedback Banner -->
+      <div id="feedbackBanner" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
       <!-- Admin Form Panel (Hidden unless Admin is logged in) -->
       <section id="adminEditorPanel" class="portal-box admin-box hidden">
         <div class="box-header">
@@ -112,7 +136,7 @@
             </div>
 
             <div class="form-buttons">
-              <button type="submit" class="btn-green">Simpan Rekod Keluarga</button>
+              <button type="submit" id="saveFamilyBtn" class="btn-green">Simpan Rekod Keluarga</button>
               <button type="button" id="cancelEditBtn" class="btn-secondary hidden">Batal Kemaskini</button>
             </div>
           </form>
@@ -140,7 +164,7 @@
             </div>
           </div>
 
-          <div id="dbConnectionStatus" class="connection-note">Menyambung ke pangkalan data...</div>
+          <div id="dbConnectionStatus" class="connection-note">Menyambung ke pangkalan data Firebase...</div>
 
           <!-- High-Contrast Directory Table (Auto-stacks into large cards on mobile) -->
           <div class="table-responsive">
@@ -179,29 +203,43 @@
     <div class="modal-card">
       <div class="box-header">
         <h3 id="loginModalTitle">Log Masuk AJK / Admin Masjid</h3>
-        <button type="button" class="close-modal-btn" onclick="closeLoginModal()" aria-label="Tutup">&times;</button>
+        <button type="button" id="closeModalXBtn" class="close-modal-btn" aria-label="Tutup">&times;</button>
       </div>
       <div class="box-body">
         <p class="modal-desc">Sila masukkan e-mel dan kata laluan pentadbir untuk menambah atau mengemaskini maklumat keluarga.</p>
         <form id="adminLoginForm" class="accessible-form">
           <div class="form-group">
             <label for="adminEmail">E-mel Admin</label>
-            <input id="adminEmail" type="email" required placeholder="admin@masjidalehsan.my" />
+            <input id="adminEmail" type="email" required autocomplete="username" placeholder="admin@masjidalehsan.my" />
           </div>
           <div class="form-group">
             <label for="adminPassword">Kata Laluan</label>
-            <input id="adminPassword" type="password" required />
+            <input id="adminPassword" type="password" required autocomplete="current-password" />
+            <label class="checkbox-inline" for="togglePasswordCheck">
+              <input type="checkbox" id="togglePasswordCheck" /> Lihat kata laluan
+            </label>
           </div>
           <p id="loginErrorMsg" class="error-banner hidden"></p>
           <div class="form-buttons">
-            <button type="submit" class="btn-green">Log Masuk</button>
-            <button type="button" class="btn-secondary" onclick="closeLoginModal()">Batal</button>
+            <button type="submit" id="loginSubmitBtn" class="btn-green">Log Masuk</button>
+            <button type="button" id="cancelLoginBtn" class="btn-secondary">Batal</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
+  <script>
+    // Global font-size switcher (works independently of Firebase module loading)
+    window.setFontSize = function (size) {
+      document.documentElement.className = "font-" + size;
+      localStorage.setItem("masjidPortalFontSize", size);
+      document.querySelectorAll(".util-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.size === size);
+      });
+    };
+    window.setFontSize(localStorage.getItem("masjidPortalFontSize") || "normal");
+  </script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

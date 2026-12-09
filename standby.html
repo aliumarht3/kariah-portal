@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ms" class="font-normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modul Dalam Pembangunan — Masjid Al Ehsan SS4A</title>
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem("masjidPortalFontSize") || "normal";
+      document.documentElement.className = "font-" + saved;
+    })();
+  </script>
+</head>
+<body>
+  <div class="portal-wrapper">
+    <!-- Top Accessibility Bar -->
+    <div class="top-utility-bar">
+      <div class="font-controls" role="group" aria-label="Kawalan Saiz Tulisan">
+        <span>Saiz Tulisan:</span>
+        <button type="button" class="util-btn" data-size="normal" onclick="setFontSize('normal')">A</button>
+        <button type="button" class="util-btn" data-size="large" onclick="setFontSize('large')">A+</button>
+        <button type="button" class="util-btn" data-size="xlarge" onclick="setFontSize('xlarge')">A++</button>
+      </div>
+
+      <div class="auth-controls">
+        <a href="index.html" class="admin-login-btn" style="text-decoration: none;">← Kembali ke Direktori</a>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="portal-header">
+      <div class="header-text">
+        <div class="portal-subtitle">PORTAL KOMUNITI &amp; KARIAH</div>
+        <h1>MASJID AL EHSAN SS4A</h1>
+        <p>Jalan SS 4A/4, Kelana Jaya, 47301 Petaling Jaya, Selangor • Tel: 03-7877 6676</p>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="portal-nav" aria-label="Menu Utama">
+      <a href="index.html" class="nav-tab">Direktori Keluarga Kariah</a>
+      <a href="standby.html?modul=blog" id="tab-blog" class="nav-tab standby">
+        Blog &amp; Pengumuman <span class="tag-standby">Standby</span>
+      </a>
+      <a href="standby.html?modul=kuliah" id="tab-kuliah" class="nav-tab standby">
+        Jadual Kuliah <span class="tag-standby">Standby</span>
+      </a>
+      <a href="standby.html?modul=khairat" id="tab-khairat" class="nav-tab standby">
+        Khairat Kematian <span class="tag-standby">Standby</span>
+      </a>
+    </nav>
+
+    <main class="portal-content">
+      <section class="portal-box">
+        <div class="box-header">
+          <h2 id="standbyTitle">Modul Dalam Peringkat Pembangunan (Standby)</h2>
+          <span class="count-badge">Status: Standby</span>
+        </div>
+        <div class="box-body standby-card-body">
+          <div class="standby-notice-box">
+            <h3 id="standbyHeading">Halaman Ini Sedang Disediakan</h3>
+            <p id="standbyDescription">
+              Modul ini sedang diletakkan dalam mod simpanan (standby) sementara pangkalan data utama Direktori Keluarga Kariah diaktifkan terlebih dahulu.
+            </p>
+            <ul class="standby-list" id="standbyFeatures">
+              <li>Paparan maklumat rasmi daripada pihak AJK Masjid Al Ehsan SS4A.</li>
+              <li>Kemaskini secara langsung melalui pangkalan data Firebase.</li>
+            </ul>
+            <div class="form-buttons" style="margin-top: 16px;">
+              <a href="index.html" class="btn-green" style="text-decoration: none; display: inline-block;">
+                ← Kembali ke Direktori Keluarga Kariah
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <p><strong>Masjid Al Ehsan SS4A Kelana Jaya</strong> — Sistem Pengurusan Direktori Kariah</p>
+      <p class="footer-sub">Paparan Optimum untuk Komputer &amp; Telefon Bimbit</p>
+    </footer>
+  </div>
+
+  <script>
+    window.setFontSize = function (size) {
+      document.documentElement.className = "font-" + size;
+      localStorage.setItem("masjidPortalFontSize", size);
+      document.querySelectorAll(".util-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.dataset.size === size);
+      });
+    };
+    window.setFontSize(localStorage.getItem("masjidPortalFontSize") || "normal");
+
+    const params = new URLSearchParams(window.location.search);
+    const modul = params.get("modul") || "blog";
+
+    const modules = {
+      blog: {
+        tabId: "tab-blog",
+        title: "Blog & Pengumuman Masjid (Standby)",
+        heading: "Modul Blog & Pengumuman Kariah",
+        desc: "Bahagian ini akan memaparkan berita terkini, hebahan aktiviti masjid, serta pengumuman khas daripada AJK Masjid Al Ehsan SS4A.",
+        items: [
+          "Siaran pengumuman dan artikel ringkas oleh pentadbir masjid.",
+          "Hebahan program gotong-royong, sambutan hari kebesaran Islam, dan bantuan kebajikan."
+        ]
+      },
+      kuliah: {
+        tabId: "tab-kuliah",
+        title: "Jadual Kuliah & Aktiviti (Standby)",
+        heading: "Modul Jadual Kuliah Maghrib & Subuh",
+        desc: "Bahagian ini akan memaparkan jadual kuliah mingguan, senarai penceramah jemputan, dan waktu solat berjemaah.",
+        items: [
+          "Jadual kuliah harian selepas Maghrib dan Subuh.",
+          "Maklumat penceramah jemputan dan tajuk pengajian."
+        ]
+      },
+      khairat: {
+        tabId: "tab-khairat",
+        title: "Info Khairat Kematian (Standby)",
+        heading: "Modul Badan Khairat Kematian SS4A",
+        desc: "Bahagian ini akan dihubungkan dengan pangkalan data keluarga untuk memudahkan semakan keahlian dan bantuan khairat kematian kariah.",
+        items: [
+          "Semakan status keahlian khairat kematian bagi setiap keluarga berdaftar.",
+          "Nombor telefon pegawai bertugas untuk urusan pengurusan jenazah."
+        ]
+      }
+    };
+
+    const current = modules[modul] || modules.blog;
+    const activeTab = document.getElementById(current.tabId);
+    if (activeTab) {
+      activeTab.classList.add("active");
+      activeTab.classList.remove("standby");
+    }
+
+    document.getElementById("standbyTitle").textContent = current.title;
+    document.getElementById("standbyHeading").textContent = current.heading;
+    document.getElementById("standbyDescription").textContent = current.desc;
+    document.getElementById("standbyFeatures").innerHTML = current.items
+      .map(function (item) {
+        return "<li>" + item + "</li>";
+      })
+      .join("");
+  </script>
+</body>
+</html>
